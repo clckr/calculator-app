@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # This becomes the URL the BROWSER calls, not a Docker-internal
+        # address — the fetch happens client-side after the JS is already
+        # loaded, so it must be a host-reachable URL, same as running the
+        # backend outside Docker entirely.
+        VITE_API_BASE_URL: http://localhost:8080
+    ports:
+      - "3000:80"
+    depends_on:
+      # Waits for the backend container to start, not for the app inside
+      # it to be ready to accept requests — there's no health check to
+      # gate on. In practice the backend (a single static Go binary) comes
+      # up fast enough that this hasn't been an issue, but a request made
+      # in the first moment after startup could theoretically be refused.
+      - backend
