@@ -1,4 +1,4 @@
 *.md
-coverage.out
-coverage.html
+coverage
+coverage_report
 .git
